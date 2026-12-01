@@ -43,12 +43,12 @@ document.addEventListener('DOMContentLoaded', function () {
             let answers = '';
 
             for (let letter in currentQuestion.answers) {
-                answers = `
-                <label>
-                    <input type="radio" name="question${questionNumber}" value="${letter}">
-                    ${letter} : ${currentQuestion.answers[letter]}
-                </label><br>
-            `;
+                answers += `
+        <label>
+            <input type="radio" name="question${questionNumber}" value="${letter}">
+            ${letter} : ${currentQuestion.answers[letter]}
+        </label><br>
+    `;
             }
 
             output += '<h2 class="h5 mt-4">' + currentQuestion.question + '</h2>';
@@ -68,19 +68,30 @@ document.addEventListener('DOMContentLoaded', function () {
 
         for (let questionNumber = 0; questionNumber < quizQuestions.length; questionNumber++) {
             const answerContainer = answerContainers[questionNumber];
-            const selector = `input[name=question${questionNumber}]:checked`;
-            const userAnswer = (answerContainer.querySelector(selector) || {}).value;
+            const selector = `input[name="question${questionNumber}"]:checked`;
+            const selectedAnswer = answerContainer.querySelector(selector);
 
-            if (userAnswer == quizQuestions[questionNumber].correctAnswer) {
+            if (!selectedAnswer) continue;
+
+            const selectedLabel = selectedAnswer.closest('label');
+
+            if (selectedAnswer.value === quizQuestions[questionNumber].correctAnswer) {
                 numCorrect++;
-                answerContainers[questionNumber].style.color = 'blue';
+                selectedLabel.style.color = 'blue';
             } else {
-                answerContainers[questionNumber].style.color = 'red';
+                selectedLabel.style.color = 'red';
             }
         }
 
-        button.innerHTML = 'Try Again';
+        if (numCorrect === quizQuestions.length) {
+            alert("All answers are correct, great job!");
+        } else {
+            alert("One or more questions answered incorrectly");
+        }
+
+        button.textContent = 'Try Again';
         button.removeEventListener('click', showResults);
+        button.addEventListener('click', resetQuiz);
     }
 
     function resetQuiz() {
